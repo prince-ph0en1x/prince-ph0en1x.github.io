@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://aritrasarkar.com/sitemap.xml

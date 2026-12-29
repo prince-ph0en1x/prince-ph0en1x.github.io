@@ -1,0 +1,11 @@
+/* TEAM */
+
+Name: Aritra Sarkar
+Site: https://aritrasarkar.com
+Twitter: @_aritra_sarkar_
+
+/* SITE */
+
+Standards: HTML5, CSS3
+Software: Astro, React, MDX, Tailwind CSS, KaTeX
+Fonts: Spectral, Inter, Mukta

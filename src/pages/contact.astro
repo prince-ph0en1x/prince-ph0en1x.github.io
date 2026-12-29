@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { social } from '../data/site';
+---
+<Base title="Contact" description="Where to reach Aritra Sarkar">
+  <div class="band"><div class="wrap"><h1>Contact</h1></div></div>
+  <div class="wrap page"><ul style="font:24px/2 var(--font-serif)">{social.map((s) => <li><a href={s.url} rel="me noopener">{s.name}</a></li>)}</ul></div>
+</Base>

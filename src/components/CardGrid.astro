@@ -1,0 +1,7 @@
+---
+interface Props { cards: { title: string; url: string; image: string; scene?: string; text: string }[] }
+const { cards } = Astro.props;
+---
+<div class="cards">
+  {cards.map((c) => <a class="card" href={c.url}>{c.scene ? <canvas class="fave" data-fave={c.scene} aria-hidden="true" /> : <img src={c.image} alt="" decoding="async" />}<strong>{c.title}</strong>{c.text && <span>{c.text}</span>}</a>)}
+</div>

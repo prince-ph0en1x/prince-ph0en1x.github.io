@@ -1,0 +1,15 @@
+---
+interface Props { scene: string; label: string; hint: string }
+const { scene, label, hint } = Astro.props;
+---
+<button type="button" class="banner" data-scene={scene} aria-label={`${label}. ${hint}`}>
+  <canvas aria-hidden="true"></canvas>
+  <span class="note" aria-hidden="true">{hint}</span>
+</button>
+<script>import '../scripts/banners';</script>
+<style>
+  .banner { position: relative; display: block; width: 100%; aspect-ratio: 16/10; padding: 0; border: 0; overflow: hidden; margin-bottom: 20px; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; background: var(--sec); }
+  .banner:focus-visible { outline-offset: -4px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .note { position: absolute; left: 0; top: 0; padding: 4px 10px; background: var(--sec); color: var(--on-sec); font: 14px/1.4 var(--font-sans); }
+</style>

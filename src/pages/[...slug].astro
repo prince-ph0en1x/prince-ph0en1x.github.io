@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CardGrid from '../components/CardGrid.astro';
+import Deva from '../components/Deva.astro';
+import PageTurn from '../components/PageTurn.astro';
+import FavesNav from '../components/FavesNav.astro';
+import Comments from '../components/Comments.astro';
+import IdeaMap from '../components/IdeaMap.astro';
+import Gallery from '../components/react/Gallery';
+import UnlockForm from '../components/react/UnlockForm';
+import { navigation } from '../data/site';
+import { allPages, sectionOf, type Page } from '../lib/content';
+
+export async function getStaticPaths() {
+  return (await allPages()).map((page) => ({ params: { slug: page.data.permalink.replace(/^\/|\/$/g, '') }, props: { page } }));
+}
+const { page } = Astro.props as { page: Page };
+const d = page.data;
+const { Content, headings } = await render(page);
+const section = sectionOf(d.permalink);
+const home = navigation.find((n) => n.section !== 'none' && n.section === section);
+const real = headings.filter((h) => h.text.trim());
+const top = Math.min(...real.map((h) => h.depth));
+const auto = real.filter((h) => h.depth <= top + 1).map((h) => ({ label: h.text.trim(), href: `#${h.slug}`, sub: h.depth > top }));
+const toc = d.index?.map((i) => ({ ...i, sub: false })) ?? auto;
+/** lists with filters use the full width; other text without a contents list beside it sits in the middle */
+const full = d.wide || /<x-filter/.test(page.body ?? '');
+const aside = !d.wide && section !== 'creo' && toc.length > 2;
+---
+<Base title={d.title} description={d.description ?? d.subtitle} section={section} noindex={d.noindex} image={d.hero?.image ?? d.hero?.poster}>
+  <div class="band"><div class="wrap">
+    <div class="heading">
+      {home && (home.url === d.permalink && home.title === d.title ? <h1><Deva text={d.title} /></h1> : <><a class="from" href={home.url} aria-label={home.label ?? home.title}><Deva text={home.title} /></a><h1>{d.title}</h1></>)}
+      {!home && <h1>{d.title}</h1>}
+    </div>
+    {d.subtitle && <p>{d.subtitle}</p>}
+  </div></div>
+  {page.collection === 'faves' && <FavesNav />}
+  {d.hero && (
+    <figure style="margin:0">
+      {d.hero.video ? <video class="hero-media" src={d.hero.video} poster={d.hero.poster} aria-label={d.hero.alt} muted loop playsinline controls preload="none" data-autoplay /> : <img class="hero-media" src={d.hero.image} alt={d.hero.alt} />}
+      {d.hero.caption && <figcaption class="wrap caption">{d.hero.captionUrl ? <a href={d.hero.captionUrl}>{d.hero.caption}</a> : d.hero.caption}</figcaption>}
+    </figure>
+  )}
+  <div class:list={['wrap page', { 'has-aside': aside, wide: d.wide, centered: !aside && !full }]}>
+    {aside && <aside class="aside"><nav aria-label="On this page" id="toc"><strong>On this page</strong><ul>{toc.map((t) => <li><a href={t.href} style={t.sub ? 'padding-left:24px' : ''}>{t.label}</a></li>)}</ul></nav></aside>}
+    <article>
+      {!aside && <span id="toc"></span>}
+      {d.feature === 'musings' && d.cards ? <IdeaMap cards={d.cards} /> : d.cards && section !== 'creo' && <div class="two"><CardGrid cards={d.cards} /></div>}
+      <div class="prose-site">
+        <Content />
+        {d.encrypted && <UnlockForm client:load payload={d.encrypted} />}
+      </div>
+      {section === 'creo' && d.cards && <div class="three"><CardGrid cards={d.cards} /></div>}
+      {d.gallery && <Gallery client:visible items={d.gallery} look={d.galleryLook} />}
+    </article>
+  </div>
+  <PageTurn permalink={d.permalink} />
+  {d.comments && <Comments />}
+</Base>

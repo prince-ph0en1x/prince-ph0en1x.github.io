@@ -1,0 +1,82 @@
+---
+import '@fontsource/spectral/400.css'; import '@fontsource/spectral/400-italic.css'; import '@fontsource/spectral/500.css'; import '@fontsource/spectral/600.css';
+import '@fontsource-variable/inter'; import '@fontsource/mukta/400.css'; import '@fontsource/yatra-one/latin-400.css';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import Deva from '../components/Deva.astro';
+import { navigation, site, social, type Section } from '../data/site';
+interface Props { title?: string; description?: string; section?: Section; noindex?: boolean; image?: string }
+const { title, description = site.description, section = 'none', noindex = false, image = '/assets/img/title.png' } = Astro.props;
+const path = Astro.url.pathname;
+const full = title ? `${title} · ${site.title}` : site.title;
+const canonical = new URL(path, Astro.site).href;
+const marks = { research: 'var(--c-research)', musings: 'var(--c-musings)', creo: 'var(--c-creo)', me: 'var(--c-me)', none: 'var(--marker)' };
+const isCurrent = (url: string) => path === url;
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Aritra Sarkar" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta name="google-site-verification" content={site.googleVerification} />
+    <meta name="msvalidate.01" content={site.bingVerification} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png" />
+    <script is:inline>
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch {}
+        document.documentElement.dataset.theme = t || 'dark'; })();
+    </script>
+  </head>
+  <body data-section={section}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="home-m" href="/" aria-label="Home"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.500 1 9.500h2.500V18H8v-5.500h4V18h4.500V9.500H19z" /></svg></a>
+        <button class="icon-btn burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h18M2 11h18M2 17h18" /></svg>
+        </button>
+        <ul class="menu" id="menu">
+          {navigation.map((n, i) => (
+            <li class:list={[{ active: n.section !== 'none' && n.section === section, home: n.url === '/', 'right-first': n.side === 'right' && navigation[i - 1]?.side === 'left' }]} style={`--sec-mark:${marks[n.section]}`}>
+              <a href={n.url} aria-label={n.label} aria-current={isCurrent(n.url) ? 'page' : undefined}>{n.url === '/' ? <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.500 1 9.500h2.500V18H8v-5.500h4V18h4.500V9.500H19z" /></svg> : n.deva ? <Deva text={n.title} /> : n.title}</a>
+              {n.children && (
+                <>
+                  <button class="more" type="button" aria-expanded="false" aria-label={`${n.label ?? n.title}, pages`}>
+                    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l5 5 5-5" /></svg>
+                  </button>
+                  <ul class="sub">{n.children.map((c) => <li><a href={c.url} aria-current={isCurrent(c.url) ? 'page' : undefined}>{c.title}</a></li>)}</ul>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+        <form class="find" id="find" role="search" action="https://www.google.com/search">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="7.500" r="5.500" /><path d="M11.500 11.500 17 17" /></svg>
+          <input type="search" name="q" placeholder="Search" aria-label="Search this site" autocomplete="off" spellcheck="false" />
+          <input type="hidden" name="as_sitesearch" value="aritrasarkar.com" />
+          <div class="found" hidden><output aria-live="polite"></output><ul></ul></div>
+        </form>
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark">
+          <svg class="moon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M17 12.5A7.5 7.5 0 0 1 7.5 3 7.5 7.5 0 1 0 17 12.500z" /></svg>
+          <svg class="sun" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4" fill="currentColor" /><path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.600 3.600l1.400 1.400M15 15l1.400 1.400M3.600 16.400 5 15M15 5l1.400-1.400" /></svg>
+        </button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>{site.description}</p>
+        {social.map((s) => <a href={s.url} rel="me noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.icon} /></svg>{s.name}</a>)}
+      </div>
+    </footer>
+    <script>import '../scripts/enhance';</script>
+  </body>
+</html>
