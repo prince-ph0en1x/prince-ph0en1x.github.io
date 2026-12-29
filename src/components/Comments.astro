@@ -1,0 +1,10 @@
+---
+import { giscus } from '../data/site';
+const ready = giscus.repoId && giscus.categoryId;
+---
+{ready && (
+  <section class="wrap" aria-label="Comments" id="comments">
+    <script is:inline src="https://giscus.app/client.js" data-repo={giscus.repo} data-repo-id={giscus.repoId} data-category={giscus.category} data-category-id={giscus.categoryId}
+      data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script>
+  </section>
+)}

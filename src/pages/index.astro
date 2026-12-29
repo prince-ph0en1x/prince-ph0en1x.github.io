@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Deva from '../components/Deva.astro';
+import HomeBanner from '../components/HomeBanner.astro';
+import { navigation } from '../data/site';
+const blocks = navigation.filter((n) => n.section !== 'none');
+const banners: Record<string, { label: string; hint: string; text: string }> = {
+  research: { label: 'Animated quantum circuit', hint: 'Click a wire to add a gate', text: 'The tautology I study' },
+  musings: { label: 'Animated mandala grown by a cellular automaton', hint: 'Click to change the rule', text: 'The awareness I wander' },
+  creo: { label: 'Seven animated strings that leave fractal flowers', hint: 'Click or drag to play', text: 'The bliss I make' },
+  me: { label: 'My silhouette in dots, turning into my favourite things', hint: 'Click me', text: 'The one who is all three' },
+};
+---
+<Base>
+  <div class="wrap intro">
+    <h1 aria-label="sat + chit + anand → me"><span class="ket" data-section="research"><i>|</i><Deva text="sat" /><i>⟩</i></span> + <span class="ket" data-section="musings"><i>|</i><Deva text="chit" /><i>⟩</i></span> + <span class="ket" data-section="creo"><i>|</i><Deva text="anand" /><i>⟩</i></span> <i class="to">→</i> <span class="ket" data-section="me"><i>|</i><Deva text="me" /><i>⟩</i></span></h1>
+  </div>
+  <div class="blocks">
+    {blocks.map((b) => (
+      <div data-section={b.section}>
+        <HomeBanner scene={b.section} label={banners[b.section].label} hint={banners[b.section].hint} />
+        <h2><a href={b.url} aria-label={b.label}>{b.deva ? <Deva text={b.title} /> : b.title}</a></h2>
+        <p>{banners[b.section].text}</p>
+        <ul class="icons">
+          {b.children?.map((c) => <li><a href={c.url}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={c.icon} /></svg><span>{c.title}</span></a></li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</Base>
+<style>
+  .intro { width: 100%; padding-block: 40px; text-align: center; }
+  /* with four boxes in a row, they reach down to the footer: the pictures grow first, up to a square, then the colour below them */
+  @media (min-width: 901px) {
+    :global(main:has(> .blocks)) { display: flex; flex-direction: column; } .blocks { flex: 1 0 auto; }
+    .blocks :global(.banner) { flex: 1 0 auto; aspect-ratio: auto; min-height: 15.6vw; max-height: 25vw; }
+  }
+  h1 { font: 500 clamp(36px, 5.5vw, 52px)/1.3 var(--font-serif); margin: 0; }
+  /* seven columns in every box, so the icons line up; the name of the one pointed at appears underneath */
+  .icons { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 46px)); list-style: none; margin-block: 0; padding: 0 0 28px; }
+  .icons a { display: flex; align-items: center; min-height: 44px; padding: 0; text-decoration: none; }
+  .icons svg { width: min(30px, 82%); } .icons a:hover svg, .icons a:focus-visible svg { stroke-width: 2.2; }
+  .icons span { position: absolute; left: 0; bottom: 0; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .icons a:hover span, .icons a:focus-visible span { opacity: 1; }
+  /* a word of the title takes the colour of its box while the box is in use */
+  .ket { transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+  :global(main):has(.blocks > [data-section='research']:is(:hover, :focus-within)) .ket[data-section='research'],
+  :global(main):has(.blocks > [data-section='musings']:is(:hover, :focus-within)) .ket[data-section='musings'],
+  :global(main):has(.blocks > [data-section='creo']:is(:hover, :focus-within)) .ket[data-section='creo'],
+  :global(main):has(.blocks > [data-section='me']:is(:hover, :focus-within)) .ket[data-section='me'] { background: var(--sec); color: var(--on-sec); box-shadow: 0 0 0 7px var(--sec); }
+  .ket { white-space: nowrap; } .ket i, .to { font: normal 400 1.1em/1 KaTeX_Main, serif; }
+</style>

@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import { allPages, outline } from '../lib/content';
+interface Props { cards: { title: string; url: string; image: string; scene?: string; text: string }[] }
+const pages = await allPages();
+const essays = await Promise.all(Astro.props.cards.map(async (c) => {
+  const p = pages.find((x) => x.data.permalink === c.url)!;
+  const { headings } = await render(p);
+  // lists of what is still to be written stay on their own pages
+  const parts = outline(p.body ?? '', headings).filter((x) => !/^(\(coming soon\)|List of posts I wish)/.test(x.text));
+  return { ...c, parts, words: parts.reduce((a, b) => a + b.words, 0) };
+}));
+const max = Math.max(...essays.flatMap((e) => e.parts.map((p) => p.words)));
+---
+<div class="head"><p>Each bar is one piece; its length is how much is written there.</p><button type="button" class="btn primary" id="wander">Open one at random</button></div>
+<div class="map">
+  {essays.map((e) => (
+    <section>
+      <a class="card" href={e.url}>{e.scene ? <canvas class="fave" data-fave={e.scene} aria-hidden="true" /> : <img src={e.image} alt="" />}<strong>{e.title}</strong>{e.text && <span>{e.text}</span>}<span class="time">About {Math.max(1, Math.round(e.words / 220))} min of reading</span></a>
+      <ul>{e.parts.map((p) => <li><a class="piece" href={`${e.url}#${p.slug}`}><span>{p.text}</span><i style={`width:${Math.max(2, (p.words / max) * 100)}%`} /></a></li>)}</ul>
+    </section>
+  ))}
+</div>
+<script>
+  document.getElementById('wander')?.addEventListener('click', () => {
+    const all = document.querySelectorAll<HTMLAnchorElement>('.piece');
+    location.href = all[Math.floor(Math.random() * all.length)].href;
+  });
+</script>
+<style>
+  .head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 24px; } .head p { margin: 0; color: var(--muted); }
+  .map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .card > .time { font-size: 14px; }
+  ul { list-style: none; margin: 16px 0 0; padding: 0; }
+  .piece { display: block; padding: 9px 0; color: var(--ink); text-decoration: none; line-height: 1.35; overflow-wrap: break-word; } .piece:hover span { text-decoration: underline; }
+  .piece i { display: block; height: 8px; margin-top: 5px; background: var(--c-sec); } .piece:hover i { background: var(--ink); }
+  @media (max-width: 960px) { .map { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 560px) { .map { grid-template-columns: minmax(0, 1fr); } }
+</style>

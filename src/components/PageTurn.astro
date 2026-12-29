@@ -1,0 +1,19 @@
+---
+/** Links to the pages before and after this one in its section. */
+import { neighbours } from '../lib/content';
+const { prev, next } = await neighbours(Astro.props.permalink);
+---
+{(prev || next) && (
+  <nav class="wrap turn" aria-label="Previous and next page">
+    {prev && <a href={prev.url} rel="prev"><span>Previous</span><strong>{prev.title}</strong></a>}
+    {next && <a class="next" href={next.url} rel="next"><span>Next</span><strong>{next.title}</strong></a>}
+  </nav>
+)}
+<style>
+  .turn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-bottom: 56px; }
+  a { display: block; padding: 16px 0 8px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  a:hover { border-color: var(--c-sec); box-shadow: inset 0 3px var(--c-sec); } a:hover strong { text-decoration: underline; }
+  .next { grid-column: 2; text-align: right; }
+  span { display: block; font-size: 15px; color: var(--muted); } strong { font: 500 24px/1.25 var(--font-serif); }
+  @media (max-width: 480px) { strong { font-size: 20px; } }
+</style>

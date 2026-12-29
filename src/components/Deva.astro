@@ -1,0 +1,6 @@
+---
+/** English words in the Devanagari-style lettering. Each word gets its own headline bar, as in Devanagari. */
+interface Props { text: string }
+const words = Astro.props.text.split(' ');
+---
+<span>{words.map((w, i) => <Fragment>{i > 0 && ' '}<span class="deva">{w}</span></Fragment>)}</span>

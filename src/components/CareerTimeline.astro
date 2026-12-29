@@ -1,0 +1,24 @@
+---
+import { career } from '../data/site';
+const start = 2009; const end = new Date().getFullYear() + 1;
+const pct = (y: number) => `${((y - start) / (end - start)) * 100}%`;
+const ticks = Array.from({ length: end - start }, (_, i) => start + i).filter((y) => (y - start) % 3 === 0);
+---
+<ol class="career">
+  {career.map((c) => (
+    <li>
+      <div><strong>{c.title}</strong><span>{c.place}, {c.from}–{c.to ?? 'now'}</span></div>
+      <div class="track" aria-hidden="true"><i class={c.kind} style={`left:${pct(c.from)};width:calc(${pct(c.to ?? end)} - ${pct(c.from)})`} /></div>
+    </li>
+  ))}
+  <li class="axis" aria-hidden="true"><div class="key"><i class="study" /> study <i class="work" /> work</div><div class="track">{ticks.map((y) => <span style={`left:${pct(y)}`}>{y}</span>)}</div></li>
+</ol>
+<style>
+  .career { list-style: none; margin: 32px 0 48px; font: 16px/1.6 var(--font-sans); max-width: none !important; padding: 0; }
+  li { margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  strong { display: block; font-weight: 600; } span { color: var(--muted); font-size: 15px; }
+  .track { position: relative; height: 26px; } .track i { position: absolute; inset-block: 0; } .track span { position: absolute; font-size: 14px; }
+  .study { background: var(--c-research); } .work { background: var(--c-me); }
+  .key { font-size: 14px; color: var(--muted); } .key i { display: inline-block; width: 12px; height: 12px; margin-left: 8px; }
+  @media (max-width: 700px) { li { grid-template-columns: minmax(0, 1fr); gap: 6px; } .track { height: 14px; } .axis .track { height: 22px; } .track span { font-size: 12px; } }
+</style>
